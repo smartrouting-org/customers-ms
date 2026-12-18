@@ -1,0 +1,38 @@
+# Docker: http://localhost:3002/api
+# Nx local: cambia el puerto a 3001.
+# Antes de crear clientes, migra la base al esquema Prisma actual.
+@baseUrl = http://localhost:3002/api
+
+### Comprobar que el servicio está activo (200)
+# @name health
+GET {{baseUrl}}/health
+Accept: application/json
+
+### Obtener el token CSRF y la cookie (200)
+# @name customersCsrf
+GET {{baseUrl}}/csrf-token
+Accept: application/json
+
+### Crear un cliente (201)
+# Ejecuta customersCsrf primero y conserva la cookie en REST Client.
+# @name createCustomer
+POST {{baseUrl}}/customers
+X-CSRF-Token: {{customersCsrf.response.body.$.csrfToken}}
+Content-Type: application/json
+
+{
+  "name": "Ana Pérez",
+  "email": "cliente-{{$guid}}@example.com",
+  "document": "DOC-{{$guid}}"
+}
+
+### Rechazar datos inválidos (400)
+POST {{baseUrl}}/customers
+X-CSRF-Token: {{customersCsrf.response.body.$.csrfToken}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "correo-invalido",
+  "document": ""
+}

@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client"
+  output = "../../../../../../generated/prisma"
+
+  moduleFormat = "cjs"
+
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+
+enum CustomerStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  document  String   @unique
+  status    CustomerStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  addresses Address[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("customers")
+}
+
+model Address {
+  id         String   @id @default(uuid())
+  customerId String
+  street     String
+  city       String
+  state      String
+  country    String
+  postalCode String
+  isPrimary  Boolean  @default(false)
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@map("customer_addresses")
+}
